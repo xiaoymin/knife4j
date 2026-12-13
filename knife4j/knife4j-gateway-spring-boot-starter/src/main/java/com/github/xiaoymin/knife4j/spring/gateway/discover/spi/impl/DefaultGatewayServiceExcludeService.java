@@ -19,7 +19,6 @@ package com.github.xiaoymin.knife4j.spring.gateway.discover.spi.impl;
 
 import com.github.xiaoymin.knife4j.spring.gateway.Knife4jGatewayProperties;
 import com.github.xiaoymin.knife4j.spring.gateway.discover.spi.GatewayServiceExcludeService;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 
@@ -33,9 +32,8 @@ import java.util.Set;
  * 2023/7/8 12:58
  * @since knife4j v4.2.0
  */
-@Slf4j
 public class DefaultGatewayServiceExcludeService implements GatewayServiceExcludeService {
-    
+
     @Override
     public Set<String> exclude(Environment environment, Knife4jGatewayProperties gatewayProperties, List<String> services) {
         Set<String> excludeService = new HashSet<>();

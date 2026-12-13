@@ -1,80 +1,83 @@
-# knife4j项目说明
+# Knife4j React 接入
 
-knife4j的前身是`swagger-bootstrap-ui`，为了契合微服务的架构发展,由于原来`swagger-bootstrap-ui`采用的是后端Java代码+前端Ui混合打包的方式,在微服务架构下显的很臃肿,因此项目正式更名为`knife4j`
+本分支的 Maven 版本为 `5.0.0`。构建机安装 Node.js 22.13+、npm、JDK 21+ 和 Maven（只构建 OpenAPI 模块可用 JDK 17），然后在仓库根目录运行：
 
-更名后主要专注的方面
+```sh
+mvn -f knife4j/pom.xml clean install
+```
 
-- 前后端Java代码以及前端Ui模块进行分离,在微服务架构下使用更加灵活
-- 提供专注于Swagger的增强解决方案,不同于只是改善增强前端Ui部分
+Maven 在 generate-resources 阶段安装锁定的前端依赖并执行 Next 静态导出。业务项目仅需引入对应 starter，运行时由 Spring Boot 提供静态资源。
 
-目前`knife4j`的项目结构：
+| Spring Boot | MVC starter | WebFlux starter | springdoc-openapi |
+|---|---|---|---|
+| 3.5.x | knife4j-openapi3-jakarta-spring-boot-starter | knife4j-openapi3-webflux-jakarta-spring-boot-starter | 2.10.2 |
+| 4.0.x、4.1.x、4.2.x | knife4j-openapi3-boot4-spring-boot-starter | knife4j-openapi3-webflux-boot4-spring-boot-starter | 3.3.0 |
 
-| 模块名称                                                 | 说明                                                                                                |
-|------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| knife4j-aggregation-spring-boot-starter              | 基于 Servlet 体系下的聚合中间件                                                                              |
-| knife4j-core                                         | 核心类,包含一些工具包、增强注解等                                                                                 |
-| knife4j-dependencies                                 | Knife4j 提供的 dependencies 工程，引入该工程后，knife4j\springfox\swagger\springdoc-openapi 等版本号不用在独自声明        |
-| knife4j-openapi2-ui                                  | 增强 UI 文档,该包是一个 webjar,只包含前端代码，支持 OpenAPI2                                                         |
-| knife4j-openapi3-ui                                  | 增强 UI 文档,该包是一个 webjar,只包含前端代码，支持 OpenAPI3                                                         |
-| knife4j-gateway-spring-boot-starter                  | 基于Spring Cloud Gateway网关的项目可以引用该组件实现简单的文档聚合,参考[文档](knife4j-gateway-spring-boot-starter)           |
-| knife4j-openapi2-spring-boot-starter                 | 基于 OpenAPI2 规范，在 Spring Boot < 3.0.0-M1 的单体架构下可以直接引用此 starter,该模块包含了 Ui 部分，底层依赖 springfox-swagger 2.10.5 项目 |
-| knife4j-openapi3-spring-boot-starter                 | 基于 OpenAPI3 规范，在 Spring Boot < 3.0.0-M1 的单体架构下可以直接引用此 starter,该模块包含了 Ui 部分，底层基于 springdoc-openapi 项目 |
-| knife4j-openapi3-jakarta-spring-boot-starter         | 基于 OpenAPI3 规范，在 Spring Boot >= 3.0.0-M1 的单体架构下可以直接引用此 starter,该模块包含了 Ui 部分，底层基于 springdoc-openapi 项目 |
-| knife4j-openapi3-webflux-spring-boot-starter         | 基于 OpenAPI3 规范，在 Spring Boot <  3.0.0-M1 的单体架构下可以直接引用此 starter,该模块包含了 Ui 部分，底层基于 springdoc-openapi 项目 |
-| knife4j-openapi3-webflux-jakarta-spring-boot-starter | 基于 OpenAPI3 规范，在 Spring Boot >=  3.0.0-M1 的单体架构下可以直接引用此 starter,该模块包含了 Ui 部分，底层基于 springdoc-openapi 项目 |
+从早期 5.0 快照迁移时，将原 `knife4j-webmvc-boot35-starter` 或 `knife4j-webflux-boot35-starter` 替换为表中相应的 Jakarta 坐标。原 `boot40`、`boot41`、`boot42` 均替换为同一列的 `boot4` 坐标。业务项目继续用自己的 Spring Boot BOM 管理框架版本。[springdoc 官方发布记录](https://github.com/springdoc/springdoc-openapi/releases)
 
-## 业务场景
-
-### 不使用增强功能,纯粹换一个swagger的前端皮肤
-
-不使用增强功能,纯粹换一个swagger的前端皮肤，这种情况是最简单的,你项目结构下无需变更
-
-可以直接引用swagger-bootstrap-ui的最后一个版本1.9.6或者使用knife4j-spring-ui
-
-老版本引用
+例如，Spring Boot 3.5.x MVC 项目使用以下依赖：
 
 ```xml
 <dependency>
-    <groupId>com.github.xiaoymin</groupId>
-    <artifactId>swagger-bootstrap-ui</artifactId>
-    <version>1.9.6</version>
+  <groupId>com.github.xiaoymin</groupId>
+  <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+  <version>5.0.0</version>
 </dependency>
 ```
 
-新版本引用
+访问应用上下文中的 `/doc.html`。界面从 `v3/api-docs/swagger-config` 发现分组，也可读取默认 `v3/api-docs`。通过 `doc.html?configUrl=...` 可指定自定义 springdoc 配置地址。使用 Spring Security 的应用需为文档配置、定义、页面和 WebJar 资源配置相应访问权限。
 
-```xml
-<dependency>
-    <groupId>com.github.xiaoymin</groupId>
-    <artifactId>knife4j-openapi2-ui</artifactId>
-    <version>${lastVersion}</version>
-</dependency>
+## 网关聚合
+
+Spring Cloud Gateway Server WebFlux 项目统一引入 `com.github.xiaoymin:knife4j-gateway-spring-boot-starter:5.0.0`。网关负责聚合分组，各下游服务用 springdoc 生成 OpenAPI 3 文档。[网关接入与配置示例](knife4j-gateway-spring-boot-starter/README.md)
+
+## 发布到 Maven Central
+
+使用 JDK 21 构建整个 reactor。维护者可先运行 `mvn -f knife4j/pom.xml clean verify` 验证正式版本。准备发布时，在个人 Maven settings 的 `central` server 中配置有该命名空间权限的 Central Portal token，并准备好签名用的 GPG 私钥，然后执行：
+
+```sh
+mvn -f knife4j/pom.xml -Pcentral-release clean deploy
 ```
 
-### Spring Boot项目单体架构使用增强功能
+此 profile 附加源码和 Javadoc 并签名。上传通过校验后，维护者在 Portal 手动确认发布。[Sonatype Maven 发布说明](https://central.sonatype.org/publish/publish-portal-maven/)
 
-在Spring Boot单体架构下,knife4j提供了starter供开发者快速使用
+## 发布到公司内网 Nexus
 
-```xml
-<dependency>
-    <groupId>com.github.xiaoymin</groupId>
-    <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
-    <version>${knife4j.version}</version>
-</dependency>
+在内网构建机的 Maven `settings.xml` 中配置与 `ais-parent` 相同的 server ID。开发快照使用 `nexus-torchv-snapshots`，正式版本使用 `nexus-torchv-releases`。构建机需要对应仓库的写权限。
+
+从仓库根目录执行以下命令，发布父 POM、前端 WebJar 和全部 starter：
+
+```sh
+mvn -f knife4j/pom.xml -Ptorchv-nexus clean deploy
 ```
 
-该包会引用所有的knife4j提供的资源，包括前端Ui的jar包
- 
-## 另外说明
+如需先在本机验证发布流程，可将发布目标指定为临时目录：
 
-不管是knife4j还是swagger-bootstrap-ui
+```sh
+staging_dir=$(mktemp -d)
+mvn -f knife4j/pom.xml -Ptorchv-nexus clean deploy \
+  "-DaltDeploymentRepository=local-stage::file://${staging_dir}"
+```
 
-对外提供的地址依然是doc.html
+内网业务项目沿用上面的依赖坐标，正式版从 releases 仓库解析。
 
-访问：http://ip:port/doc.html
+## 前端开发
 
-即可查看文档
+```sh
+cd knife4j-react
+npm ci
+npm run dev
+```
 
-**这是永远不会改变的**
+打开 http://localhost:3107/doc.html 。默认展示本地示例。在 `knife4j-react/.env.development.local` 设置 `KNIFE4J_PREVIEW_ORIGIN=https://api.example.com`，重启开发服务即可读取该服务的 springdoc 分组。访问 http://localhost:3107/doc.html?source=mock 可切换到本地示例 public/mock/openapi.json，提供 6 个分组、27 个接口。请求由同一个 Next 开发服务接收，返回样例数据并回显参数、请求体或上传文件信息（单次请求上限 8 MiB）。可在同一分组打开多个接口标签，对照文档和调试结果。单独运行 npm run build 可在 dist 中得到 doc.html 和 webjars 资源目录。mock 仅用于开发，不进入 WebJar。
 
-在线Demo示例：[https://doc.xiaominfo.com/demo/doc.html](https://doc.xiaominfo.com/demo/doc.html)
+界面支持按标签、路径、方法或摘要搜索接口，查看请求参数、模型字段及响应结构，下载 OpenAPI JSON、Markdown、独立 HTML 和 Word 文档。调试请求可配置当前分组共用的 Header 和 Query 参数，并查看实际响应、响应头和 cURL。
+
+声明了 OAuth2 authorizationCode 的接口支持公共客户端 PKCE。将当前页面地址（含上下文路径，例如 https://example.com/demo/doc.html）注册为回调，令牌端点需允许浏览器访问。在内网 HTTP 上可手动输入 Authorization 值。鉴权信息只保存在当前页面内存中。
+
+开发机使用自定义域名访问 Next 开发服务时，可通过环境变量 KNIFE4J_DEV_HOSTS 传入允许的主机名，多个名称用逗号分隔。
+
+
+## MCP 文档与 Agent Playground
+
+Spring MVC 应用可添加 `com.github.xiaoymin:knife4j-mcp-spring-boot-starter:5.0.0`，以 Java 21 或更高版本运行。MCP 页面入口为 `/doc-mcp.html`，可与原有 OpenAPI Starter 在同一应用及 context-path 下使用。配置及本地预览步骤见 [MCP Starter](knife4j-mcp-spring-boot-starter/README.md)。

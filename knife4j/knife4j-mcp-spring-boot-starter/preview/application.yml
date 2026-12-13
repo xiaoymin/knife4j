@@ -1,0 +1,35 @@
+server:
+  address: 127.0.0.1
+  port: 3108
+knife4j:
+  enable: true
+  basic:
+    enable: true
+    username: preview
+    password: ${KNIFE4J_PREVIEW_PASSWORD}
+  mcp:
+    enable: true
+    debug-enabled: true
+    groups:
+      - id: library
+        name: 知识库 · Modern MCP
+        servers:
+          - id: library-modern
+            endpoint: http://127.0.0.1:3110/modern
+            protocol-version: '2026-07-28'
+            auto-approve-tools: [search_documents, get_document]
+      - id: legacy
+        name: 知识库 · Legacy MCP
+        servers:
+          - id: library-legacy
+            endpoint: http://127.0.0.1:3110/legacy
+            protocol-version: '2025-11-25'
+            auto-approve-tools: [search_documents, get_document]
+    playground:
+      enable: true
+      default-model: preview
+    models:
+      - id: preview
+        name: 本地模拟模型
+        model: knife4j-preview
+        base-url: http://127.0.0.1:3110/v1

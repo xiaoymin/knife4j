@@ -1,3 +1,9 @@
+## Knife4j 5.0.0
+
+Spring Boot 3.5 和 4.x 应用可以通过 `/doc.html` 阅读和调试 OpenAPI 3 接口。Java 21 Servlet 应用也可通过 `/doc-mcp.html` 发现和调试 MCP 服务。
+
+[5.0 接入指南](knife4j-doc/docs/quick-start/knife4j-5.md) · [版本日志](knife4j-doc/docs/changelog/5.x/5.0.md) · [构建与发布](knife4j/README.md)
+
 knife4j是为Java MVC框架集成Swagger生成Api文档的增强解决方案,前身是swagger-bootstrap-ui,取名knife4j是希望她能像一把匕首一样小巧,轻量,并且功能强悍!
 
 knife4j的前身是`swagger-bootstrap-ui`，为了契合微服务的架构发展,由于原来`swagger-bootstrap-ui`采用的是后端Java代码+前端Ui混合打包的方式,在微服务架构下显的很臃肿,因此项目正式更名为`knife4j`
@@ -17,9 +23,7 @@ knife4j的前身是`swagger-bootstrap-ui`，为了契合微服务的架构发展
 | knife4j              | 为Java MVC框架集成Swagger的增强解决方案，Java生态下的中间件封装                      |
 | knife4j-insight |开箱即用的独立解决方案,提供官方[Docker镜像](https://hub.docker.com/repository/docker/xiaoymin/knife4j/general),基于Spring Boot 3.0编写，查看[使用文档](https://doc.xiaominfo.com/docs/middleware-sources/desktop-introduction)|
 | knife4j-doc    | knife4j官方文档，基于Docusaurus编写，参与贡献请[参考文档](https://doc.xiaominfo.com/docs/community/joinus)      |
-| knife4j-vue      |当前Knife4j的前端源码，基于Vue2.0编写                         |
-| knife4j-vue3      |当前Knife4j的前端源码，基于Vue3.0编写，该代码库来自贡献者，目前尚未投入使用                        |
-| knife4j-front        | knife4j的前端架构代码,目前是规划阶段，该模块尚未编码,有想法的可以通过交流群与作者沟通    |
+| knife4j-react | 5.x 文档和调试前端，基于 React 和 Next.js 静态导出 |
 
 
 

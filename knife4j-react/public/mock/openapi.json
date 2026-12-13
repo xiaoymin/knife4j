@@ -1,0 +1,3012 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "图书馆开放 API",
+    "version": "1.2.0"
+  },
+  "servers": [
+    {
+      "url": "/api/demo"
+    }
+  ],
+  "paths": {
+    "/books": {
+      "get": {
+        "operationId": "get_books",
+        "tags": [
+          "馆藏检索"
+        ],
+        "summary": "分页检索馆藏",
+        "description": "组合关键词、标签、馆区和日期筛选图书。支持数组查询参数、布尔值、分页排序及馆区请求头。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Book"
+                          }
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "total": 1,
+                    "items": [
+                      {
+                        "id": "KF-001",
+                        "title": "OpenAPI 接口设计指南",
+                        "isbn": "9787300000123",
+                        "author": "林青",
+                        "category": "软件工程",
+                        "language": "zh-CN",
+                        "publishedOn": "2026-04-01",
+                        "branch": "中央馆",
+                        "shelf": "A-12",
+                        "available": true,
+                        "stock": 8,
+                        "tags": [
+                          "API",
+                          "设计"
+                        ]
+                      }
+                    ]
+                  },
+                  "received": {
+                    "method": "GET",
+                    "path": "/books",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "keyword",
+            "description": "按书名、作者或 ISBN 搜索",
+            "example": "OpenAPI",
+            "schema": {
+              "type": "string",
+              "example": "OpenAPI"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "category",
+            "description": "分类编码",
+            "example": "technology",
+            "schema": {
+              "type": "string",
+              "example": "technology"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "available",
+            "description": "仅查看可借馆藏",
+            "example": true,
+            "schema": {
+              "type": "boolean",
+              "example": true
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "page",
+            "description": "页码，从 1 开始",
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "size",
+            "description": "每页记录条数",
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "sort",
+            "description": "排序字段",
+            "example": "publishedOn",
+            "schema": {
+              "type": "string",
+              "example": "publishedOn"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "direction",
+            "description": "排序方向",
+            "example": "desc",
+            "schema": {
+              "type": "string",
+              "example": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "branches",
+            "description": "馆区编码列表",
+            "example": [
+              "central",
+              "west"
+            ],
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "example": "central"
+              }
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "tags",
+            "description": "主题标签",
+            "example": [
+              "API",
+              "设计"
+            ],
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "example": "API"
+              }
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "language",
+            "description": "图书语言",
+            "example": "zh-CN",
+            "schema": {
+              "type": "string",
+              "example": "zh-CN"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "publishedAfter",
+            "description": "出版日期下限",
+            "example": "2020-01-01",
+            "schema": {
+              "type": "string",
+              "example": "2020-01-01",
+              "format": "date"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "publishedBefore",
+            "description": "出版日期上限",
+            "example": "2026-12-31",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31",
+              "format": "date"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "minStock",
+            "description": "可借数量下限",
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "X-Branch",
+            "description": "当前馆区",
+            "example": "central",
+            "schema": {
+              "type": "string",
+              "example": "central"
+            },
+            "in": "header",
+            "required": false
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_books",
+        "tags": [
+          "目录维护"
+        ],
+        "summary": "登记图书",
+        "description": "登记图书。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "201": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Book"
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "KF-001",
+                    "title": "OpenAPI 接口设计指南",
+                    "isbn": "9787300000123",
+                    "author": "林青",
+                    "category": "软件工程",
+                    "language": "zh-CN",
+                    "publishedOn": "2026-04-01",
+                    "branch": "中央馆",
+                    "shelf": "A-12",
+                    "available": true,
+                    "stock": 8,
+                    "tags": [
+                      "API",
+                      "设计"
+                    ]
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/books",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Book"
+              },
+              "example": {
+                "id": "KF-001",
+                "title": "OpenAPI 接口设计指南",
+                "isbn": "9787300000123",
+                "author": "林青",
+                "category": "软件工程",
+                "language": "zh-CN",
+                "publishedOn": "2026-04-01",
+                "branch": "中央馆",
+                "shelf": "A-12",
+                "available": true,
+                "stock": 8,
+                "tags": [
+                  "API",
+                  "设计"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/books/{bookId}": {
+      "get": {
+        "operationId": "get_books_bookId",
+        "tags": [
+          "馆藏检索"
+        ],
+        "summary": "查看图书详情",
+        "description": "查看图书详情。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Book"
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "KF-001",
+                    "title": "OpenAPI 接口设计指南",
+                    "isbn": "9787300000123",
+                    "author": "林青",
+                    "category": "软件工程",
+                    "language": "zh-CN",
+                    "publishedOn": "2026-04-01",
+                    "branch": "中央馆",
+                    "shelf": "A-12",
+                    "available": true,
+                    "stock": 8,
+                    "tags": [
+                      "API",
+                      "设计"
+                    ]
+                  },
+                  "received": {
+                    "method": "GET",
+                    "path": "/books/{bookId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          }
+        ]
+      },
+      "put": {
+        "operationId": "put_books_bookId",
+        "tags": [
+          "目录维护"
+        ],
+        "summary": "替换书目信息",
+        "description": "替换书目信息。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Book"
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "KF-001",
+                    "title": "OpenAPI 接口设计指南",
+                    "isbn": "9787300000123",
+                    "author": "林青",
+                    "category": "软件工程",
+                    "language": "zh-CN",
+                    "publishedOn": "2026-04-01",
+                    "branch": "中央馆",
+                    "shelf": "A-12",
+                    "available": true,
+                    "stock": 8,
+                    "tags": [
+                      "API",
+                      "设计"
+                    ]
+                  },
+                  "received": {
+                    "method": "PUT",
+                    "path": "/books/{bookId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Book"
+              },
+              "example": {
+                "id": "KF-001",
+                "title": "OpenAPI 接口设计指南",
+                "isbn": "9787300000123",
+                "author": "林青",
+                "category": "软件工程",
+                "language": "zh-CN",
+                "publishedOn": "2026-04-01",
+                "branch": "中央馆",
+                "shelf": "A-12",
+                "available": true,
+                "stock": 8,
+                "tags": [
+                  "API",
+                  "设计"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patch_books_bookId",
+        "tags": [
+          "目录维护"
+        ],
+        "summary": "修改库存数量",
+        "description": "修改库存数量。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "stock": {
+                          "type": "integer",
+                          "example": 12
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "stock": 12
+                  },
+                  "received": {
+                    "method": "PATCH",
+                    "path": "/books/{bookId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stock": {
+                    "type": "integer",
+                    "example": 12
+                  }
+                }
+              },
+              "example": {
+                "stock": 12
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_books_bookId",
+        "tags": [
+          "目录维护"
+        ],
+        "summary": "移除书目",
+        "description": "移除书目。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "removed": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "removed": true
+                  },
+                  "received": {
+                    "method": "DELETE",
+                    "path": "/books/{bookId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "description": "注销原因",
+            "example": "破损注销",
+            "schema": {
+              "type": "string",
+              "example": "破损注销"
+            },
+            "in": "query",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/books/{bookId}/copies": {
+      "get": {
+        "operationId": "get_books_bookId_copies",
+        "tags": [
+          "馆藏检索"
+        ],
+        "summary": "查询馆藏副本",
+        "description": "查询馆藏副本。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "barcode": {
+                            "type": "string",
+                            "example": "A001"
+                          },
+                          "shelf": {
+                            "type": "string",
+                            "example": "A-12"
+                          }
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "barcode": "A001",
+                      "shelf": "A-12"
+                    }
+                  ],
+                  "received": {
+                    "method": "GET",
+                    "path": "/books/{bookId}/copies",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          }
+        ]
+      }
+    },
+    "/categories": {
+      "get": {
+        "operationId": "get_categories",
+        "tags": [
+          "馆藏检索"
+        ],
+        "summary": "查询分类树",
+        "description": "查询分类树。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "example": "计算机"
+                          },
+                          "children": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "example": "软件工程"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "name": "计算机",
+                      "children": [
+                        {
+                          "name": "软件工程"
+                        }
+                      ]
+                    }
+                  ],
+                  "received": {
+                    "method": "GET",
+                    "path": "/categories",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search": {
+      "post": {
+        "operationId": "post_search",
+        "tags": [
+          "馆藏检索"
+        ],
+        "summary": "组合条件检索",
+        "description": "组合条件检索。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Book"
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "KF-001",
+                      "title": "OpenAPI 接口设计指南",
+                      "isbn": "9787300000123",
+                      "author": "林青",
+                      "category": "软件工程",
+                      "language": "zh-CN",
+                      "publishedOn": "2026-04-01",
+                      "branch": "中央馆",
+                      "shelf": "A-12",
+                      "available": true,
+                      "stock": 8,
+                      "tags": [
+                        "API",
+                        "设计"
+                      ]
+                    }
+                  ],
+                  "received": {
+                    "method": "POST",
+                    "path": "/search",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "example": "API"
+                        }
+                      },
+                      "available": {
+                        "type": "boolean",
+                        "example": true
+                      }
+                    }
+                  },
+                  "page": {
+                    "type": "integer",
+                    "example": 1
+                  }
+                }
+              },
+              "example": {
+                "filters": {
+                  "tags": [
+                    "API"
+                  ],
+                  "available": true
+                },
+                "page": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attachments": {
+      "post": {
+        "operationId": "post_attachments",
+        "tags": [
+          "文件与表单"
+        ],
+        "summary": "上传单个附件",
+        "description": "上传单个附件。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "201": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "fileId": {
+                          "type": "string",
+                          "example": "F001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "fileId": "F001"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/attachments",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "接口说明"
+                  },
+                  "public": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                },
+                "required": [
+                  "file",
+                  "title"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attachments/batch": {
+      "post": {
+        "operationId": "post_attachments_batch",
+        "tags": [
+          "文件与表单"
+        ],
+        "summary": "批量上传附件",
+        "description": "批量上传附件。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "batchId": {
+                          "type": "string",
+                          "example": "B001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "batchId": "B001"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/attachments/batch",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "folder": {
+                    "type": "string",
+                    "example": "待归档"
+                  }
+                },
+                "required": [
+                  "files"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/books/{bookId}/cover": {
+      "put": {
+        "operationId": "put_books_bookId_cover",
+        "tags": [
+          "文件与表单"
+        ],
+        "summary": "上传图书封面",
+        "description": "上传图书封面。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "coverId": {
+                          "type": "string",
+                          "example": "C001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "coverId": "C001"
+                  },
+                  "received": {
+                    "method": "PUT",
+                    "path": "/books/{bookId}/cover",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bookId",
+            "description": "资源标识",
+            "example": "BK-018",
+            "schema": {
+              "type": "string",
+              "example": "BK-018"
+            },
+            "in": "path",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cover": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "example": "第一版封面"
+                  }
+                },
+                "required": [
+                  "cover"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readers/register": {
+      "post": {
+        "operationId": "post_readers_register",
+        "tags": [
+          "文件与表单"
+        ],
+        "summary": "提交读者登记表",
+        "description": "提交读者登记表。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "201": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "readerId": {
+                          "type": "string",
+                          "example": "R001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "readerId": "R001"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/readers/register",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "陈然"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "reader@example.org"
+                  },
+                  "quota": {
+                    "type": "integer",
+                    "example": 5
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "staff"
+                    ],
+                    "default": "standard"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feedback": {
+      "post": {
+        "operationId": "post_feedback",
+        "tags": [
+          "文件与表单"
+        ],
+        "summary": "提交借阅反馈",
+        "description": "提交借阅反馈。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ticket": {
+                          "type": "string",
+                          "example": "T123"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "ticket": "T123"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/feedback",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "example": "归还图书"
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "希望增加自助还书机"
+                  },
+                  "notify": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exchange/json": {
+      "post": {
+        "operationId": "post_exchange_json",
+        "tags": [
+          "数据交换"
+        ],
+        "summary": "导入 JSON 目录",
+        "description": "导入 JSON 目录。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "accepted": 1
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/exchange/json",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "catalog": {
+                    "type": "object",
+                    "properties": {
+                      "batch": {
+                        "type": "string",
+                        "example": "2026-12"
+                      },
+                      "books": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Book"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "catalog": {
+                  "batch": "2026-12",
+                  "books": [
+                    {
+                      "id": "KF-001",
+                      "title": "OpenAPI 接口设计指南",
+                      "isbn": "9787300000123",
+                      "author": "林青",
+                      "category": "软件工程",
+                      "language": "zh-CN",
+                      "publishedOn": "2026-04-01",
+                      "branch": "中央馆",
+                      "shelf": "A-12",
+                      "available": true,
+                      "stock": 8,
+                      "tags": [
+                        "API",
+                        "设计"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exchange/xml": {
+      "post": {
+        "operationId": "post_exchange_xml",
+        "tags": [
+          "数据交换"
+        ],
+        "summary": "提交 XML 馆藏清单",
+        "description": "提交 XML 馆藏清单。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "accepted": 1
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/exchange/xml",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "example": "<catalog batch=\"2026-12\">\n  <book id=\"KF-001\"><title>OpenAPI 接口设计指南</title></book>\n</catalog>"
+              },
+              "example": "<catalog batch=\"2026-12\">\n  <book id=\"KF-001\"><title>OpenAPI 接口设计指南</title></book>\n</catalog>"
+            }
+          }
+        }
+      }
+    },
+    "/exchange/validate": {
+      "post": {
+        "operationId": "post_exchange_validate",
+        "tags": [
+          "数据交换"
+        ],
+        "summary": "校验 JSON 或 XML",
+        "description": "校验 JSON 或 XML。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "valid": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {}
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "valid": true,
+                    "issues": []
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/exchange/validate",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "catalog": {
+                    "type": "object",
+                    "properties": {
+                      "batch": {
+                        "type": "string",
+                        "example": "2026-12"
+                      },
+                      "books": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Book"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "catalog": {
+                  "batch": "2026-12",
+                  "books": [
+                    {
+                      "id": "KF-001",
+                      "title": "OpenAPI 接口设计指南",
+                      "isbn": "9787300000123",
+                      "author": "林青",
+                      "category": "软件工程",
+                      "language": "zh-CN",
+                      "publishedOn": "2026-04-01",
+                      "branch": "中央馆",
+                      "shelf": "A-12",
+                      "available": true,
+                      "stock": 8,
+                      "tags": [
+                        "API",
+                        "设计"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "example": "<catalog batch=\"2026-12\">\n  <book id=\"KF-001\"><title>OpenAPI 接口设计指南</title></book>\n</catalog>"
+              },
+              "example": "<catalog batch=\"2026-12\">\n  <book id=\"KF-001\"><title>OpenAPI 接口设计指南</title></book>\n</catalog>"
+            }
+          }
+        }
+      }
+    },
+    "/exchange/notes": {
+      "post": {
+        "operationId": "post_exchange_notes",
+        "tags": [
+          "数据交换"
+        ],
+        "summary": "提交纯文本备注",
+        "description": "提交纯文本备注。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "saved": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "saved": true
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/exchange/notes",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "example": "入库批次 2026-12，已完成人工核对。"
+              },
+              "example": "入库批次 2026-12，已完成人工核对。"
+            }
+          }
+        }
+      }
+    },
+    "/loans": {
+      "post": {
+        "operationId": "post_loans",
+        "tags": [
+          "借阅与预约"
+        ],
+        "summary": "办理借出",
+        "description": "办理借出。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "loanId": {
+                          "type": "string",
+                          "example": "L001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "loanId": "L001"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/loans",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "description": "请求编号",
+            "example": "req-001",
+            "schema": {
+              "type": "string",
+              "example": "req-001"
+            },
+            "in": "header",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "readerId": {
+                    "type": "string",
+                    "example": "R001"
+                  },
+                  "barcodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "example": "A001"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "readerId": "R001",
+                "barcodes": [
+                  "A001",
+                  "A002"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{loanId}/renew": {
+      "post": {
+        "operationId": "post_loans_loanId_renew",
+        "tags": [
+          "借阅与预约"
+        ],
+        "summary": "续借图书",
+        "description": "续借图书。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "dueDate": {
+                          "type": "string",
+                          "example": "2027-01-12"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "dueDate": "2027-01-12"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/loans/{loanId}/renew",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "loanId",
+            "description": "资源标识",
+            "example": "001",
+            "schema": {
+              "type": "string",
+              "example": "001"
+            },
+            "in": "path",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "example": 14
+                  }
+                }
+              },
+              "example": {
+                "days": 14
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readers/{readerId}/loans": {
+      "get": {
+        "operationId": "get_readers_readerId_loans",
+        "tags": [
+          "借阅与预约"
+        ],
+        "summary": "查看读者借阅记录",
+        "description": "查看读者借阅记录。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "example": "OpenAPI 接口设计指南"
+                          },
+                          "status": {
+                            "type": "string",
+                            "example": "active"
+                          }
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "title": "OpenAPI 接口设计指南",
+                      "status": "active"
+                    }
+                  ],
+                  "received": {
+                    "method": "GET",
+                    "path": "/readers/{readerId}/loans",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "readerId",
+            "description": "资源标识",
+            "example": "001",
+            "schema": {
+              "type": "string",
+              "example": "001"
+            },
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "status",
+            "description": "状态筛选",
+            "example": "active",
+            "schema": {
+              "type": "string",
+              "example": "active"
+            },
+            "in": "query",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/reservations": {
+      "post": {
+        "operationId": "post_reservations",
+        "tags": [
+          "借阅与预约"
+        ],
+        "summary": "预约到馆通知",
+        "description": "预约到馆通知。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "queue": {
+                          "type": "integer",
+                          "example": 2
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "queue": 2
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/reservations",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bookId": {
+                    "type": "string",
+                    "example": "BK-018"
+                  },
+                  "notify": {
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "sms": {
+                        "type": "boolean",
+                        "example": false
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "bookId": "BK-018",
+                "notify": {
+                  "email": true,
+                  "sms": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations/{reservationId}": {
+      "delete": {
+        "operationId": "delete_reservations_reservationId",
+        "tags": [
+          "借阅与预约"
+        ],
+        "summary": "取消预约",
+        "description": "取消预约。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "cancelled": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "cancelled": true
+                  },
+                  "received": {
+                    "method": "DELETE",
+                    "path": "/reservations/{reservationId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "reservationId",
+            "description": "资源标识",
+            "example": "001",
+            "schema": {
+              "type": "string",
+              "example": "001"
+            },
+            "in": "path",
+            "required": true
+          }
+        ]
+      }
+    },
+    "/reports/daily": {
+      "get": {
+        "operationId": "get_reports_daily",
+        "tags": [
+          "运营报表"
+        ],
+        "summary": "每日流通统计",
+        "description": "每日流通统计。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "checkouts": {
+                          "type": "integer",
+                          "example": 38
+                        },
+                        "returns": {
+                          "type": "integer",
+                          "example": 26
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "checkouts": 38,
+                    "returns": 26
+                  },
+                  "received": {
+                    "method": "GET",
+                    "path": "/reports/daily",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "description": "统计日期",
+            "example": "2026-12-12",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-12",
+              "format": "date"
+            },
+            "in": "query",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/reports/branches": {
+      "get": {
+        "operationId": "get_reports_branches",
+        "tags": [
+          "运营报表"
+        ],
+        "summary": "分馆排行",
+        "description": "分馆排行。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "branch": {
+                            "type": "string",
+                            "example": "中央馆"
+                          },
+                          "checkouts": {
+                            "type": "integer",
+                            "example": 38
+                          }
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "branch": "中央馆",
+                      "checkouts": 38
+                    }
+                  ],
+                  "received": {
+                    "method": "GET",
+                    "path": "/reports/branches",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "description": "排名条数",
+            "example": 10,
+            "schema": {
+              "type": "integer",
+              "example": 10
+            },
+            "in": "query",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/reports/export": {
+      "post": {
+        "operationId": "post_reports_export",
+        "tags": [
+          "运营报表"
+        ],
+        "summary": "创建报表导出任务",
+        "description": "创建报表导出任务。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "202": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "jobId": {
+                          "type": "string",
+                          "example": "J001"
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "jobId": "J001"
+                  },
+                  "received": {
+                    "method": "POST",
+                    "path": "/reports/export",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体解析失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Invalid request body"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过本地示例的 8 MiB 上限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Mock upload limit: 8 MiB"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "example": "csv"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "example": "id"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "format": "csv",
+                "columns": [
+                  "id",
+                  "title",
+                  "stock"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/jobs/{jobId}": {
+      "get": {
+        "operationId": "get_reports_jobs_jobId",
+        "tags": [
+          "运营报表"
+        ],
+        "summary": "查看导出任务状态",
+        "description": "查看导出任务状态。本地示例返回样例数据，并回显实际收到的请求参数。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "example": "finished"
+                        },
+                        "rows": {
+                          "type": "integer",
+                          "example": 127
+                        }
+                      }
+                    },
+                    "received": {
+                      "$ref": "#/components/schemas/RequestReceipt"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "status": "finished",
+                    "rows": 127
+                  },
+                  "received": {
+                    "method": "GET",
+                    "path": "/reports/jobs/{jobId}",
+                    "query": {},
+                    "headers": {},
+                    "body": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "jobId",
+            "description": "资源标识",
+            "example": "001",
+            "schema": {
+              "type": "string",
+              "example": "001"
+            },
+            "in": "path",
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "KF-001",
+            "description": "书目编号"
+          },
+          "title": {
+            "type": "string",
+            "example": "OpenAPI 接口设计指南",
+            "description": "书名"
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9787300000123",
+            "description": "国际标准书号"
+          },
+          "author": {
+            "type": "string",
+            "example": "林青",
+            "description": "责任作者"
+          },
+          "category": {
+            "type": "string",
+            "example": "软件工程",
+            "description": "馆藏分类"
+          },
+          "language": {
+            "type": "string",
+            "example": "zh-CN",
+            "description": "语言代码"
+          },
+          "publishedOn": {
+            "type": "string",
+            "example": "2026-04-01",
+            "description": "出版日期"
+          },
+          "branch": {
+            "type": "string",
+            "example": "中央馆",
+            "description": "所属馆区"
+          },
+          "shelf": {
+            "type": "string",
+            "example": "A-12",
+            "description": "排架位置"
+          },
+          "available": {
+            "type": "boolean",
+            "example": true,
+            "description": "是否可借"
+          },
+          "stock": {
+            "type": "integer",
+            "example": 8,
+            "description": "当前可借数"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "API"
+            },
+            "description": "主题标签"
+          }
+        }
+      },
+      "RequestReceipt": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "example": "POST"
+          },
+          "path": {
+            "type": "string",
+            "example": "/books"
+          },
+          "query": {
+            "type": "object",
+            "properties": {}
+          },
+          "headers": {
+            "type": "object",
+            "properties": {}
+          },
+          "body": {
+            "description": "服务端收到的内容。JSON 保留原始结构，XML 或纯文本保留原文，上传文件显示文件名、类型和字节数。"
+          },
+          "contentType": {
+            "type": "string",
+            "description": "实际请求的 Content-Type"
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,36 +17,36 @@
 
 package com.github.xiaoymin.knife4j.spring.gateway;
 
-import lombok.Data;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
 /***
  * HTTP basic properties
  * @since  1.9.6
- * @author <a href="mailto:xiaoymin@foxmail.com">xiaoymin@foxmail.com</a> 
+ * @author <a href="mailto:xiaoymin@foxmail.com">xiaoymin@foxmail.com</a>
  * 2019/08/27 15:40
  */
-@Data
-@ConfigurationProperties(prefix = "knife4j.gateway.basic")
+@Getter
+@Setter
 public class Knife4jGatewayHttpBasic {
-    
+
     /**
      * Whether to enable HTTP basic authentication, the default is false
      */
     private boolean enable = false;
-    
+
     /**
      * HTTP basic username
      */
     private String username;
-    
+
     /**
      * HTTP basic password
      */
     private String password;
-    
+
     /**
      * All configured urls need to be verified by basic，Only support Regex
      * since 4.1.0
