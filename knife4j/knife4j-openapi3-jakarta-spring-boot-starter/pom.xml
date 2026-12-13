@@ -7,6 +7,7 @@
     <version>5.0.0</version>
   </parent>
   <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+  <name>Knife4j OpenAPI 3 Spring MVC Starter for Spring Boot 3</name>
   <dependencies>
     <dependency>
       <groupId>com.github.xiaoymin</groupId>

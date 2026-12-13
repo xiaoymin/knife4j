@@ -7,6 +7,7 @@
     <version>5.0.0</version>
   </parent>
   <artifactId>knife4j-openapi3-ui</artifactId>
+  <name>Knife4j OpenAPI 3 UI</name>
   <build>
     <resources>
       <resource>
