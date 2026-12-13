@@ -27,6 +27,7 @@ module.exports = {
         'quick-start/quick-start',
         'quick-start/knife4j-5',
         'quick-start/start-knife4j-version',
+        'quick-start/knife4j-4',
         'community/joinus',
         'community/contributing',
     {

@@ -5,7 +5,7 @@ const { externalLinkProcessor } = require('./tools/utils/externalLink');
 /** @type {Partial<import('@docusaurus/types').DocusaurusConfig>} */
 module.exports = {
     title: 'Knife4j',
-    tagline: '集Swagger2及OpenAPI3为一体的增强解决方案.',
+    tagline: 'OpenAPI 文档与 MCP 调试',
     url: 'https://doc.xiaominfo.com',
     baseUrl: '/',
     trailingSlash: false,
@@ -123,7 +123,7 @@ module.exports = {
                     {
                         type: 'docsVersion',
                         to: 'docs/quick-start',
-                        label: '文档',
+                        label: '5.0.0 文档',
                         position: 'left',
                     },
                     {

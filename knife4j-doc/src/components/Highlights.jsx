@@ -4,71 +4,25 @@ import styles from './Highlights.module.css';
 
 const FeatureList = [
     {
-        title: '基础特性',
+        title: 'OpenAPI 文档与调试',
         Svg: require('../../static/img/features/important.svg').default,
-        description: (
-            <>
-                <ul>
-                    <li>兼容OpenAPI 2.0</li>
-                    <li>兼容OpenAPI 3.0</li>
-                </ul>
-            </>
-        ),
+        description: '在 /doc.html 查看模型、分享单个接口链接，填写请求参数并检查响应。支持导出 Markdown、Word 和离线 HTML。',
     },
     {
-        title: '增强扩展',
-        Svg: require('../../static/img/features/extend.svg').default,
-        description: (
-            <>
-                <ul>
-                    <li>基础ui组件(自定义文档、动态参数调试、I18n、接口排序、导出等)</li>
-                    <li>基于Springfox框架+Swagger2规范的自动注入starter</li>
-                    <li>基于Springdoc-openapi+OAS3规范的自动注入starter</li>
-                    <li>提供对主流网关组件的统一聚合OpenAPI接口文档的解决方案</li>
-                </ul>
-            </>
-        ),
-    },
-    {
-        title: '框架适配',
+        title: 'Spring MVC 与 WebFlux',
         Svg: require('../../static/img/features/spring.svg').default,
-        description: (
-            <>
-                <ul>
-                    <li>适配兼容Spring MVC</li>
-                    <li>适配兼容Spring Boot 2.2、2.3、2.4、2.5、2.6、2.7、3.0</li>
-                    <li>适配兼容Spring WebFlux</li>
-                    <li>基于SpringFox2.x版本提供Swagger2规范的增强扩展</li>
-                    <li>基于Springdoc-openapi项目提供OAS3规范的增强扩展</li>
-                </ul>
-            </>
-        ),
+        description: 'Java 17 起步，按 Spring Boot 3.5 或 4.x 以及应用的 Web 框架选择一个 starter。',
     },
     {
-        title: '社区生态',
+        title: '网关聚合',
+        Svg: require('../../static/img/features/extend.svg').default,
+        description: '在 Spring Cloud Gateway Server WebFlux 中，通过路由发现或手工配置将下游服务文档展示在同一入口。',
+    },
+    {
+        title: 'MCP Playground',
         Svg: require('../../static/img/features/contributors.svg').default,
-        description: (
-            <>
-                <ul>
-                    <li>基于Servlet体系的微服务聚合中间件Knife4jAggregation</li>
-                    <li>基于Spring Cloud Gateway网关聚合的微服务聚合中间件</li>
-                    <li>独立运行的中间件Knife4jDesktop</li>
-                </ul>
-            </>
-        ),
+        description: 'Java 21 Servlet 应用可在 /doc-mcp.html 发现和调试 Tools、Prompts、Resources，配置模型后可查看工具调用过程。',
     },
-    {
-        title: '云原生',
-        Svg: require('../../static/img/features/kubernetes2.svg').default,
-        description: (
-            <>
-                <ul>
-                    <li>提供基于K8S+Docker的云原生的聚合OpenAPI文档的解决方案</li>
-                    <li>简化Knife4j的使用及学习成本，一键部署&集成&使用</li>
-                </ul>
-            </>
-        ),
-    }
 ];
 
 function Feature({ Svg, title, description }) {
