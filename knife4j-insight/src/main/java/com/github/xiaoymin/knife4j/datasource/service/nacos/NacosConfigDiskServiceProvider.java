@@ -58,7 +58,7 @@ public class NacosConfigDiskServiceProvider implements ServiceDataProvider<Nacos
     @Override
     public ServiceDocument getDocument(NacosConfigDiskProfile configMeta, ConfigCommonInfo configCommonInfo) {
         try {
-            if (configMeta == null && CollectionUtil.isEmpty(configMeta.getRoutes())) {
+            if (configMeta == null || CollectionUtil.isEmpty(configMeta.getRoutes())) {
                 return null;
             }
             ConfigNacosInfo nacosInfo = (ConfigNacosInfo) configCommonInfo;

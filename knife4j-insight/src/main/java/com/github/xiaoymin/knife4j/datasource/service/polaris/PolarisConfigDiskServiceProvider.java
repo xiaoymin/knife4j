@@ -28,7 +28,7 @@ public class PolarisConfigDiskServiceProvider implements ServiceDataProvider<Pol
     @Override
     public ServiceDocument getDocument(PolarisConfigDiskProfile configMeta, ConfigCommonInfo configCommonInfo) {
         try {
-            if (configMeta == null && CollectionUtil.isEmpty(configMeta.getRoutes())) {
+            if (configMeta == null || CollectionUtil.isEmpty(configMeta.getRoutes())) {
                 return null;
             }
 
