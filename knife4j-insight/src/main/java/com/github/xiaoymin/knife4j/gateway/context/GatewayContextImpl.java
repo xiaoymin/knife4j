@@ -107,7 +107,7 @@ public class GatewayContextImpl implements GatewayContext {
         while (enumeration.hasMoreElements()) {
             String key = enumeration.nextElement();
             String value = request.getHeader(key);
-            if (!ignoreHeaders.contains(key.toLowerCase())) {
+            if (!ignoreHeaders.contains(key.toLowerCase(Locale.ROOT))) {
                 log.debug("header -> {}:{}", key, value);
                 gatewayRequestContext.addHeader(key, value);
             }
